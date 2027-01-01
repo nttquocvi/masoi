@@ -98,6 +98,7 @@
   }
 
   function attach(code) {
+    if (roomCode === (code || null) && roomRef) return;
     if (!window.firebase || !firebase.database || !firebase.auth) return;
     if (roomRef) { roomRef.off('child_added', receive); roomRef = null; }
     roomCode = code || null;
