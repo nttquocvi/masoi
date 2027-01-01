@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'vn.quocvi.masoingapvai'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'vn.quocvi.masoingapvai'
+        minSdk 23
+        targetSdk 35
+        versionCode 27
+        versionName '1.0.27'
+    }
+}
