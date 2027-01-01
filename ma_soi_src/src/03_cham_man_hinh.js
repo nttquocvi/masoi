@@ -1,0 +1,1 @@
+addEventListener('click',function(e){if(Date.now()-(window.msDragT||0)<350){e.stopImmediatePropagation();e.preventDefault()}},true);try{window.msA=Object.assign({v:80,m:100,s:100},JSON.parse(localStorage.getItem('msA')||'{}'))}catch(e){window.msA={v:80,m:100,s:100}}

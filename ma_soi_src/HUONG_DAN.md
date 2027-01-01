@@ -1,0 +1,59 @@
+# Hướng dẫn sửa
+
+Sửa file trong src/ (ảnh, âm thanh trong assets/), rồi chạy `python build.py`.
+Các file số 10–36 là những đoạn nối tiếp của cùng một khối mã: đừng đổi thứ tự, và một file riêng lẻ không chạy được.
+
+- **00_bat_loi.js**: show, wrap
+- **01_cai_dat_som.js**
+- **02_khoi_dong_do_hoa.js**
+- **03_cham_man_hinh.js**
+- **04_bao_loi_do_hoa.js**: show
+- **05_bao_loi.js**
+- **10_khung_va_do_hoa.js**: size
+- **11_ban_do_va_dia_hinh.js**: flat, fall
+- **12_dung_hinh_cong_trinh.js**: merge, model, lights, house
+- **13_rung_da_den.js**
+- **14_sinh_thai_va_noi_that.js**: scatter, spots
+- **15_nhan_vat_va_dieu_khien.js**: walk, glide, stick, connect, tag, sync, enter, draw
+- **16_ban_do_nho_va_am_thanh_tong_hop.js**: loopNoise, tone, burst, startAudio, grain, footstep, otherSteps, sound
+- **17_nhiem_vu_va_thoi_tiet.js**: drift, warp, closeTask, finish, openTask
+- **18_ma_soi_va_dan_lang_ai.js**: werewolf, smash, go, traces, clue, patrol, villager, shadeCrowd, route, buildGrid, openCell, open2, findPath, walkTo, emote, animate, release, villagers, life
+- **19_tron_san_linh_hon.js**: unhide, stoneStep, leave, caught, hunt, setSpirit
+- **20_su_kien_ngay_dem.js**: setEvent, weather, rooms, arrows, dayNight, cloudShadows
+- **21_do_muot_bieu_cam_hoa_soi.js**: autoQuality, setWolf, findPrey, startEat, eating, play
+- **22_viec_lang.js**: site, marker, extra, burst3, actAnim, fxStep, arrive, useStep
+- **23_nghe_dan_lang_tui_do.js**: hudStep, wolfStep
+- **24_trang_tri_tieng_dong.js**: decoStep, makeNoise, noiseStep, gallopStep, jobStep
+- **25_van_choi_loi.js**
+- **26_hop_vong_va_hanh_hinh.js**: gather, disperse, clearStage, paint, prop, puff, execute, soul, exStep, finishExec
+- **27_ky_nang_vai_tro.js**: skin, dome, unguard, guardCast, pickCards, hideBar, barDraw, guardStep, seerDraw, roleExit, roleMenu, mark, hold, fall, target, draw, roleStart
+- **28_thu_nghiem.js**: labHome, labShow, finishClean, form, clean
+- **29_the_bai_va_bat_dau.js**: dealClose, dealOpen, cardSrc, viewChief, viewRole, flipper, viewCard, dealCards, start, quit
+- **30_thong_bao_dem_phieu.js**: announce, morning, ballot, liveVote
+- **31_hop_lang_bau_cu.js**: trial, loop, cards, elect, netElect, die, fall
+- **32_dem_va_thang_thua.js**: nightRush, skills, botNight, end, check, myDeath, record, killBot, wolfAI
+- **33_hop_va_bo_phieu.js**: meeting, panel, netJudge, netVote, vote, heir, step, see
+- **34_man_hinh_chinh_avatar.js**
+- **35_phong_online.js**: setup
+- **36_hanh_dong_va_am_thanh.js**: emoteFx, loadSounds, snd, loopSnd, soundFiles, actionFirst, loop, kind
+- **40_man_intro.js**
+- **41_nut_bam.js**
+- **42_hieu_nang.js**: tick
+- **43_phu.js**
+- **50_cai_dat_giao_dien.js**
+- **51_menu.js**
+- **52_am_luong.js**: set, up, glide
+- **du_lieu_am_thanh.js**
+- **giao_dien_1.css**
+- **giao_dien_10.css**
+- **giao_dien_2.css**
+- **giao_dien_3.css**
+- **giao_dien_4.css**
+- **giao_dien_5.css**
+- **giao_dien_6.css**
+- **giao_dien_7.css**
+- **giao_dien_8.css**
+- **giao_dien_9.css**
+- **thu_vien_three.js**
+- **trang_game.html**
+- **vo_ngoai.html**

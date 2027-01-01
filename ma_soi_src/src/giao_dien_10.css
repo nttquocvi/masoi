@@ -1,0 +1,11 @@
+
+#mm#mm .scr.st .paper{font-size:13px!important}
+#mm#mm .scr.st .paper .line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;margin:0 0 5px;padding:2px 10px!important;font-size:13px}
+#mm#mm .scr.st .paper .line button{padding:3px 14px!important;font-size:12px}
+.snd{display:flex;align-items:center;gap:10px}.snd>span{width:76px;flex:none;text-align:left}.snd input{flex:1;min-width:0;pointer-events:none;accent-color:#ffb52e}.snd>i{width:30px;flex:none;font-style:normal;text-align:right}
+#mm#mm .scr.st .paper,#mm#mm .scr.st .paper *,#ig>div,#ig>div *{touch-action:none!important}
+#mm#mm .scr.st .paper,#ig>div{overscroll-behavior:contain}
+#ig>div{width:min(360px,64vw)!important;padding:8px 12px!important;font-size:12px}#ig b{font-size:15px!important}#ig button{font-size:12px!important;padding:6px!important}#ig .snd{margin:4px 0;min-height:28px}
+/* v26: nút Danh sách và avatar nằm cùng hàng, dưới đồng hồ, không đè nhau */
+html body body #cghud:has(u[data-list]){top:44px!important;left:8px!important;box-sizing:border-box;width:52px!important;height:52px!important;padding:0!important;display:flex;align-items:center;justify-content:center;border-radius:16px!important}
+html body #ava#ava{top:44px!important;left:68px!important;width:54px;height:52px}

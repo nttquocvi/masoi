@@ -1,0 +1,10 @@
+
+#phase{left:12px!important;top:6px!important}#title{left:12px!important;top:42px!important}#labb{position:fixed!important;left:12px!important;top:78px!important}
+#gear{right:12px!important;top:6px!important}
+#run{right:12px!important;bottom:12px!important;width:92px!important;height:92px!important;font-size:15px!important}
+#bagb{right:32px!important;top:auto!important;bottom:114px!important;width:52px!important;height:52px!important}
+#emo{right:32px!important;bottom:172px!important}#wolf{right:32px!important;bottom:230px!important}
+#joy{transform:scale(1.1)!important;transform-origin:left bottom}
+#dock{left:172px!important;right:120px!important;bottom:14px!important;max-width:none!important;flex-direction:row!important;flex-wrap:wrap-reverse;justify-content:flex-start;align-items:flex-end!important}
+#msdock{flex-direction:row!important}
+#act,#bite{bottom:74px!important}#emobar{right:96px!important;left:auto!important;transform:none!important;bottom:74px!important}

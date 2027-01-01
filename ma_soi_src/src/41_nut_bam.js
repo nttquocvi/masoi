@@ -1,0 +1,1 @@
+setInterval(()=>document.querySelectorAll('button:not([id])').forEach(b=>{const t=b.textContent;if(t==='🎒')b.id='bagb';else if(t.includes('Thử nghiệm'))b.id='labb'}),500)

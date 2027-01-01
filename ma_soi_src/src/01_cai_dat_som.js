@@ -1,0 +1,1 @@
+try{window.msStill=localStorage.getItem('msStill')!=='0'}catch(e){window.msStill=true}
