@@ -138,12 +138,29 @@
   function boot() {
     net = window.msNet;
     if (!net || !window.firebase || !firebase.database || !firebase.auth) return false;
-    const original = net.onchange;
-    net.onchange = function (s) {
-      if (typeof original === 'function') original.call(this, s);
-      if (s && s.code) attach(s.code);
-      else if (!s) attach(null);
-    };
+    let callback = typeof net.onchange === 'function' ? net.onchange : null;
+    Object.defineProperty(net, 'onchange', {
+      configurable: true,
+      enumerable: true,
+      get() { return callback; },
+      set(fn) {
+        callback = typeof fn === 'function' ? fn : null;
+        const original = callback;
+        callback = function (s) {
+          if (typeof original === 'function') original.call(this, s);
+          if (s && s.code) attach(s.code);
+          else if (!s) attach(null);
+        };
+      }
+    });
+    if (callback) {
+      const original = callback;
+      callback = function (s) {
+        if (typeof original === 'function') original.call(this, s);
+        if (s && s.code) attach(s.code);
+        else if (!s) attach(null);
+      };
+    }
     if (net.all && Object.keys(net.all).length) {
       const first = Object.values(net.all)[0];
       if (first) attach(roomCode);
