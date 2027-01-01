@@ -1,7 +1,7 @@
 name: Deploy Ma Soi to GitHub Pages
 on:
   push:
-    branches: [main, feature/animation-sync]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
