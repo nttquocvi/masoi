@@ -1,7 +1,7 @@
 name: Deploy Ma Soi to GitHub Pages
 on:
   push:
-    branches: [main]
+    branches: [main, feature/animation-sync]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +21,8 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Inject animation sync bridge
+        run: python3 scripts/inject-animation-sync.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
