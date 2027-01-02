@@ -124,6 +124,17 @@ body .p:active,body .cg button:active{filter:brightness(1.15)}
       const v = +localStorage.getItem('msAv');
       if (v >= 0 && v < AVFREE) myAv = v;
     } catch (e) {}
+    window.msAvatars = () => AV.slice(0, AVFREE);
+    window.msSetProfile = (n, a) => {
+      myName = String(n).slice(0, 14);
+      if (a >= 0 && a < AVFREE) myAv = a;
+      try {
+        localStorage.setItem('msName', myName);
+        localStorage.setItem('msAv', myAv);
+      } catch (e) {}
+      $('mmn').textContent = myName;
+      $('mmav').src = AV[myAv];
+    };
     const mmHide = () => {
       mm.style.display = 'none';
       document.body.classList.remove('inmm');
@@ -294,6 +305,7 @@ body .p:active,body .cg button:active{filter:brightness(1.15)}
           localStorage.setItem('msName', myName);
         } catch (e) {}
         $('mmn').textContent = myName;
+        window.msSync && window.msSync();
         mm.querySelector('.box').remove();
       }
     };
@@ -319,6 +331,7 @@ body .p:active,body .cg button:active{filter:brightness(1.15)}
           localStorage.setItem('msAv', i);
         } catch (e) {}
         $('mmav').src = AV[i];
+        window.msSync && window.msSync();
         mm.querySelectorAll('.avg button').forEach((x) => x.classList.toggle('on', x === b));
         return;
       }

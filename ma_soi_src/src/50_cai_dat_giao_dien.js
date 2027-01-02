@@ -221,7 +221,7 @@
         localStorage.setItem('msGfxC', JSON.stringify(C));
       } catch (e) {}
       if (k !== 'fps') window.msGfx(k === 'preset' ? v : window.msGfx());
-      box.outerHTML = html();
+      box.outerHTML = window.msGfxRows();
     },
     true,
   );

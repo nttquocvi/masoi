@@ -4,67 +4,75 @@
       'left:8px;right:8px;bottom:calc(200px + env(safe-area-inset-bottom,0px));padding:8px;z-index:21;display:none;max-height:34vh;overflow:auto';
     document.head.insertAdjacentHTML(
       'beforeend',
-      '<style>body .cg.pickrole{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%);width:max-content!important;max-width:min(440px,calc(100vw - 16px))!important;max-height:calc(100vh - 20px)!important;overflow-y:auto!important;padding:6px!important;text-align:center;touch-action:none;overscroll-behavior:contain}.pickrole *{touch-action:none;user-select:none;-webkit-user-select:none}body .cg.pickrole button[data-r^="pick:"]{padding:0!important;margin:3px!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:8px!important;line-height:0;vertical-align:top}.pickrole button[data-r^="pick:"] img{border-radius:8px}.pickrole button:active{transform:scale(.95)}body .cg.pickrole:not([style*="display: none"]){display:flex!important;flex-wrap:wrap;justify-content:center;align-content:flex-start;box-sizing:border-box;width:372px!important;padding:8px!important}.pickrole>b{flex:0 0 100%;margin-bottom:2px}.pickrole>br{display:none}.pickrole img{width:80px!important}body .cg.pickrole button[data-r=exit]{flex:0 0 40%;margin:6px 30% 0!important}</style>',
+      '<style>body .cg.pickrole{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 16px))!important;max-width:none!important;max-height:calc(100vh - 20px)!important;overflow-y:auto!important;padding:6px!important;text-align:center;touch-action:none;overscroll-behavior:contain}.pickrole .rs>button{flex:none!important;width:136px!important;max-width:none!important}.pickrole .rs img{width:136px!important;max-width:none!important}.pickrole *{touch-action:none;user-select:none;-webkit-user-select:none}body .cg.pickrole button[data-r^="pick:"]{padding:0!important;margin:3px!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:8px!important;line-height:0;vertical-align:top}.pickrole button[data-r^="pick:"] img{border-radius:8px}.pickrole button:active{transform:scale(.95)}body .cg.pickrole:not([style*="display: none"]){display:flex!important;flex-wrap:wrap;justify-content:center;align-content:flex-start;box-sizing:border-box;width:372px!important;padding:8px!important}.pickrole>b{flex:0 0 100%;margin-bottom:2px}.pickrole>br{display:none}.pickrole img{width:80px!important}body .cg.pickrole button[data-r=exit]{flex:0 0 40%;margin:6px 30% 0!important}</style>',
     );
-    /* vuốt ở bất kỳ đâu trong khung để cuộn, có quán tính */
+    /* bảng chọn vai: vuốt ngang bằng ngón tay, chạm vào lá để chọn. Đo theo toạ độ màn hình thật
+       vì khi cầm dọc game xoay 90°. */
     {
-      let y0 = null,
-        last = 0,
-        t = 0,
-        v = 0,
-        pos = 0,
-        moved = false,
-        raf = 0;
-      rbox.addEventListener('pointerdown', (e) => {
-        if (!rbox.classList.contains('pickrole')) return;
-        cancelAnimationFrame(raf);
-        y0 = last = e.clientY;
-        t = e.timeStamp;
-        v = 0;
-        pos = rbox.scrollTop;
-        moved = false;
-      });
-      addEventListener(
-        'pointermove',
-        (e) => {
-          if (y0 === null) return;
-          if (!moved) {
-            if (Math.abs(e.clientY - y0) < 4) return;
-            moved = true;
-          }
-          const d = last - e.clientY,
-            max = rbox.scrollHeight - rbox.clientHeight;
-          pos = Math.max(0, Math.min(max, pos + d));
-          rbox.scrollTop = pos;
-          v = 0.7 * (d / Math.max(8, e.timeStamp - t)) + 0.3 * v;
-          last = e.clientY;
-          t = e.timeStamp;
+      let g = null,
+        raf = 0,
+        movedAt = 0;
+      const along = (p) => {
+          let rot = false;
+          try {
+            rot = parent !== window && parent.innerHeight > parent.innerWidth;
+          } catch (e) {}
+          return rot ? p.screenY : p.screenX;
         },
-        { passive: true },
-      );
-      const stop = (e) => {
-        if (y0 === null) return;
-        y0 = null;
-        if (!moved || e.timeStamp - t > 100) return;
-        let p = performance.now();
-        const glide = (n) => {
-          const dt = Math.max(0, Math.min(32, n - p));
-          p = n;
-          const max = rbox.scrollHeight - rbox.clientHeight;
-          pos = Math.max(0, Math.min(max, pos + v * dt));
-          rbox.scrollTop = pos;
-          v *= Math.pow(0.96, dt / 16);
-          if (Math.abs(v) > 0.02 && pos > 0 && pos < max) raf = requestAnimationFrame(glide);
+        begin = (p) => {
+          const el = rbox.classList.contains('pickrole') && rbox.querySelector('.rs');
+          if (!el) return;
+          cancelAnimationFrame(raf);
+          g = { el, a: along(p), last: along(p), left: el.scrollLeft, t: performance.now(), v: 0, moved: false };
+        },
+        move = (p) => {
+          if (!g) return;
+          const x = along(p),
+            t = performance.now();
+          if (Math.abs(x - g.a) > 7) g.moved = true;
+          if (!g.moved) return;
+          g.el.scrollLeft = g.left - (x - g.a);
+          g.v = (g.last - x) / Math.max(8, t - g.t);
+          g.last = x;
+          g.t = t;
+        },
+        stop = () => {
+          if (!g) return;
+          const { el, moved, t } = g;
+          let v = g.v,
+            p = performance.now();
+          g = null;
+          if (!moved) return;
+          movedAt = Date.now();
+          if (p - t > 100) return;
+          const glide = (n) => {
+            const dt = Math.max(0, Math.min(32, n - p));
+            p = n;
+            el.scrollLeft += v * dt;
+            v *= Math.pow(0.95, dt / 16);
+            if (Math.abs(v) > 0.05 && el.isConnected) raf = requestAnimationFrame(glide);
+          };
+          raf = requestAnimationFrame(glide);
         };
-        raf = requestAnimationFrame(glide);
-      };
-      addEventListener('pointerup', stop);
-      addEventListener('pointercancel', stop);
+      rbox.addEventListener('touchstart', (e) => begin(e.touches[0]), { passive: true });
+      rbox.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!g) return;
+          e.preventDefault();
+          move(e.touches[0]);
+        },
+        { passive: false },
+      );
+      rbox.addEventListener('touchend', stop);
+      rbox.addEventListener('touchcancel', stop);
+      rbox.addEventListener('pointerdown', (e) => e.pointerType === 'mouse' && begin(e));
+      addEventListener('pointermove', (e) => e.pointerType === 'mouse' && move(e));
+      addEventListener('pointerup', (e) => e.pointerType === 'mouse' && stop());
       rbox.addEventListener(
         'click',
         (e) => {
-          if (moved) {
-            moved = false;
+          if (Date.now() - movedAt < 350) {
             e.stopPropagation();
             e.preventDefault();
           }
@@ -74,7 +82,7 @@
     }
     const RL = {
       tientri: ['🔮 Tiên tri', 'Đêm: soi bài tarot.'],
-      baove: ['🛡️ Bảo vệ', 'Đêm: che chở một người, không che cùng một người 2 đêm liền.'],
+      baove: ['🛡️ Bảo vệ', 'Đêm: che một người khỏi Sói cắn. Không che một người 2 đêm liền (tự che: tuỳ phòng).'],
       thosan: ['🏹 Thợ săn', 'Ngày hoặc đêm: ghim mục tiêu. Khi bạn chết, mục tiêu chết theo.'],
       soi: ['🐺 Sói thường', 'Đêm: hoá sói rồi lại gần dân làng bấm Cắn. Ngày: giả làm dân.'],
     };
@@ -89,7 +97,7 @@
     Object.assign(RL, {
       soi: ['🐺 Ma Sói', 'Đêm: chọn và loại 1 người. Ngày: giả làm Dân Làng.'],
       tientri: ['🔮 Tiên Tri', 'Mỗi đêm chọn 1 người để xem là Ma Sói hay Dân Làng.'],
-      baove: ['🛡️ Bảo Vệ', 'Mỗi đêm che 1 người. Không che cùng một người hai đêm liên tiếp.'],
+      baove: ['🛡️ Bảo Vệ', 'Mỗi đêm che 1 người khỏi Sói cắn. Không che một người 2 đêm liền (tự che: tuỳ phòng).'],
       thosan: ['🏹 Thợ Săn', 'Khi bị loại, chọn 1 người bị loại cùng ngay lập tức.'],
       xathu: [
         '🔫 Xạ Thủ',
@@ -316,8 +324,7 @@
     function guardCast(n) {
       if (!isNight || spirit || casting || R.guard || R.skip) return;
       busy = true;
-      hero.rotation.y = Math.atan2(n.o.position.x - hero.position.x, n.o.position.z - hero.position.z);
-      hero.act = 'wave';
+      /* không quay mặt hay giơ tay về phía người được che, để không bị lộ */
       say('🛡️ Đang dựng khiên...', 1.6);
       sfx('pop');
       casting = setTimeout(() => {
@@ -792,17 +799,18 @@
       rbox.classList.add('pickrole');
       rbox.scrollTop = 0;
       rbox.innerHTML =
-        '<b>Chọn vai để thử</b><br>' +
+        '<b>Chọn vai để thử</b><div class="rs" style="display:flex;gap:6px;overflow:hidden;padding:8px 2px">' +
         Object.keys(RL)
           .map((k) =>
             rb(
               'pick:' + k,
               ART[k]
-                ? `<img src="${ART[k]}" alt="${RL[k][0]}" style="width:76px;display:block;pointer-events:none">`
+                ? `<img src="${ART[k]}" alt="${RL[k][0]}" style="width:104px!important;min-width:104px;max-width:104px!important;height:auto!important;flex:none;display:block;pointer-events:none">`
                 : RL[k][0],
             ),
           )
           .join('') +
+        '</div>' +
         rb('exit', 'Đóng');
     }
     function mark(o, color) {
@@ -1101,7 +1109,7 @@
       if (a === 'guard') {
         if (R.guard) return say('🛡️ Đêm nay đã che ' + R.guard.job.name + '.');
         if (R.skip) return say('Đêm nay bạn đã chọn không che.');
-        return pickCards('🛡️ Che chở ai đêm nay?', R.last, 'Không che đêm nay', (n) => {
+        return pickCards('🛡️ Che chở ai đêm nay?', cfg.selfGuard && R.last === SELF ? null : R.last, 'Không che đêm nay', (n) => {
           if (!n) {
             R.skip = true;
             R.hitAt = Date.now() + 8000;

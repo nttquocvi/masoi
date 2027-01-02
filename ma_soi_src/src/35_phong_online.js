@@ -31,7 +31,7 @@
         const d = [];
         for (const k in cfg.roles) for (let i = 0; i < cfg.roles[k]; i++) d.push(k);
         while (d.length < n) d.push('dan');
-        window.msNet.start({ ids: last.list.map((p) => p.id), cards: shuffle(d) });
+        window.msNet.start({ ids: last.list.map((p) => p.id), cards: shuffle(d), sg: !!cfg.selfGuard });
       } else window.msNet.ready = !window.msNet.ready;
     };
     const lobby = (s) => {
@@ -113,6 +113,10 @@
             cfg.bots = cfg.bots === false;
             return lobby(last);
           }
+          if (a === 'self') {
+            cfg.selfGuard = !cfg.selfGuard;
+            return drawRoles();
+          }
           if (a === 'def') {
             Object.assign(r, defRoles(n));
             fit(n);
@@ -138,7 +142,7 @@
         r = cfg.roles,
         dan = Math.max(0, n - special()),
         on = cfg.bots !== false;
-      const sig = [n, on, solo, JSON.stringify(r)].join();
+      const sig = [n, on, solo, JSON.stringify(r), !!cfg.selfGuard].join();
       if (sig === rsig) return;
       rsig = sig;
       const art = (k) => (window.msART || {})[k],
@@ -158,7 +162,7 @@
       p.innerHTML = `<div class="rbox"><header>Vai trò cho ${n} người</header><button class="rx" data-a="x">✕</button>
  <div class="rl">${rest.map((k) => `<button class="rrow" data-a="add" data-k="${k}">${art(k) ? `<img src="${art(k)}" alt="">` : ''}<span>${name(k)}</span><b>+</b></button>`).join('') || '<p>Đã thêm đủ vai</p>'}</div>
  <div class="rmid">${cards}</div>
- <footer><button data-a="def">Mặc định</button><em>${special() > n ? 'Dư vai, sẽ tự bớt' : `${special()} vai đặc biệt · ${dan} dân · vuốt thẻ lên để bỏ`}</em>${solo ? '<button class="go" data-a="x">Xong</button>' : `<button class="go ${on ? '' : 'off'}" data-a="bot">Máy lấp chỗ: ${on ? 'Bật' : 'Tắt'}</button>`}</footer></div>`;
+ <footer><button data-a="def">Mặc định</button>${r.baove ? `<button data-a="self">🛡️ Tự che 2 đêm liền: ${cfg.selfGuard ? 'Cho' : 'Cấm'}</button>` : ''}<em>${special() > n ? 'Dư vai, sẽ tự bớt' : `${special()} vai đặc biệt · ${dan} dân · vuốt thẻ lên để bỏ`}</em>${solo ? '<button class="go" data-a="x">Xong</button>' : `<button class="go ${on ? '' : 'off'}" data-a="bot">Máy lấp chỗ: ${on ? 'Bật' : 'Tắt'}</button>`}</footer></div>`;
       scale();
       p.querySelector('.rmid').scrollLeft = left;
     };
@@ -486,6 +490,7 @@
         window.msWait = false;
         document.body.classList.remove('msw');
         cfg.n = s.go.cards.length;
+        cfg.selfGuard = !!s.go.sg;
         for (const k in cfg.roles) cfg.roles[k] = s.go.cards.filter((c) => c === k).length;
         const mine = s.list.find((p) => p.me),
           at = s.go.ids.indexOf(mine.id);
@@ -585,7 +590,7 @@
         )
         .join(
           '',
-        )}</nav></div><div data-pane="hn" style="min-height:150px;display:none"><p>Kiểm tra hiệu năng</p>${window.msDbgBtns()}</div><section><button data-g="home" style="grid-column:1/-1;width:100%;flex:1 1 100%">🏠 Menu chính</button><button class="go" data-g="x">▶ Tiếp tục</button></section></div>`;
+        )}</nav><div id="fxr">${window.msFxRows ? window.msFxRows() : ''}</div></div><div data-pane="hn" style="min-height:150px;display:none"><p>Kiểm tra hiệu năng</p>${window.msDbgBtns()}</div><section><button data-g="home" style="grid-column:1/-1;width:100%;flex:1 1 100%">🏠 Menu chính</button><button class="go" data-g="x">▶ Tiếp tục</button></section></div>`;
       document.body.appendChild(d);
       const shutIg = () => {
         d.remove();
@@ -668,7 +673,10 @@
         if (!M || M.over || M.role !== 'soi') return;
         const i = folk.indexOf(n);
         if (M.wolves.has(i)) return say('🐺 Đó là đồng bọn!');
-        if (i === M.guard) return say('🛡️ Người này được bảo vệ!');
+        if (window.msGuarded(n)) {
+          window.msShieldHit(i);
+          return say('🐺 Cú cắn bị chặn!');
+        }
         if (window.msBlock(i)) return;
         record(i, ME);
         n.dead = 1e9;

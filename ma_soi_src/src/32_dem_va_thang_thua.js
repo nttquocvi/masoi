@@ -35,7 +35,7 @@
       cards(
         NIGHT[k] + ' ai?',
         k === 'baove' ? [ME, ...al] : al,
-        k === 'baove' ? new Set([M.prevGuard]) : k === 'tientri' ? M.seen : null,
+        k === 'baove' ? new Set(cfg.selfGuard && M.prevGuard === ME ? [] : [M.prevGuard]) : k === 'tientri' ? M.seen : null,
         (i) => {
           M.acts++;
           if (k === 'tientri') {
@@ -133,6 +133,8 @@
       skillBtn.hidden = true;
       if (!M || M.over) return;
       M.over = true;
+      window.msResult &&
+        window.msResult(win, (ROLES[M.sub || M.role] || {}).name || (CARD[M.sub] || [])[1] || 'Dân làng', M.role === 'soi');
       snd(win ? 'thang' : 'thua', 0.8);
       /* slider lá bài của mọi người trong ván, Sói đứng đầu */
       const isWolf = (i) => (i === ME ? M.role === 'soi' : M.wolves.has(i));
@@ -173,36 +175,51 @@
             box.scrollLeft = at(Math.max(0, Math.min(figs.length - 1, j)));
             show();
           };
-        let drag = null;
-        box.addEventListener('pointerdown', (e) => {
-          drag = { x: e.clientX, left: box.scrollLeft, from: cur, fig: e.target.closest('figure') };
-          box.setPointerCapture(e.pointerId);
-        });
-        box.addEventListener('pointermove', (e) => {
-          if (!drag) return;
-          box.scrollLeft = drag.left - (e.clientX - drag.x);
-          show();
-        });
-        const drop = (e) => {
-          if (!drag) return;
-          const d = drag,
-            dx = e.type === 'pointerup' ? e.clientX - d.x : 0;
-          drag = null;
-          if (e.type === 'pointerup' && Math.abs(dx) < 6 && d.fig) return go(figs.indexOf(d.fig));
-          go(cur === d.from && Math.abs(dx) > 30 ? cur - Math.sign(dx) : cur);
+        /* vuốt bằng ngón tay: đo theo toạ độ màn hình thật. Khi máy cầm dọc, game xoay 90°
+           nên chiều ngang của game là chiều dọc của màn hình. */
+        const along = (p) => {
+          let rot = false;
+          try {
+            rot = parent !== window && parent.innerHeight > parent.innerWidth;
+          } catch (e) {}
+          return rot ? p.screenY : p.screenX;
         };
-        box.addEventListener('pointerup', drop);
-        box.addEventListener('pointercancel', drop);
-        /* nút mũi tên: bấm để xem lá kế bên, phòng khi máy không nhận vuốt */
-        for (const [d, t, side] of [[-1, '‹', 'left'], [1, '›', 'right']]) {
-          const a = document.createElement('button');
-          a.type = 'button';
-          a.textContent = t;
-          a.setAttribute('aria-label', d < 0 ? 'Lá trước' : 'Lá sau');
-          a.style.cssText = `position:absolute;${side}:10px;top:${box.offsetTop + box.offsetHeight / 2 - 24}px;width:48px;height:48px;min-width:0;padding:0;margin:0;z-index:3;font:900 28px/1 system-ui`;
-          a.onclick = () => go(cur + d);
-          pnl.append(a);
-        }
+        let drag = null;
+        const begin = (p, target) => {
+            drag = { a: along(p), d: 0, left: box.scrollLeft, from: cur, fig: target.closest('figure') };
+          },
+          move = (p) => {
+            if (!drag) return;
+            drag.d = along(p) - drag.a;
+            box.scrollLeft = drag.left - drag.d;
+            show();
+          },
+          drop = () => {
+            if (!drag) return;
+            const g = drag;
+            drag = null;
+            if (Math.abs(g.d) < 8 && g.fig) return go(figs.indexOf(g.fig));
+            go(cur === g.from && Math.abs(g.d) > 24 ? cur - Math.sign(g.d) : cur);
+          };
+        box.addEventListener('touchstart', (e) => begin(e.touches[0], e.target), { passive: true });
+        box.addEventListener(
+          'touchmove',
+          (e) => {
+            e.preventDefault(); /* giữ thao tác trong game, không cho khung bên ngoài giành */
+            e.stopPropagation();
+            move(e.touches[0]);
+          },
+          { passive: false },
+        );
+        box.addEventListener('touchend', drop);
+        box.addEventListener('touchcancel', drop);
+        box.addEventListener('pointerdown', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          box.setPointerCapture(e.pointerId);
+          begin(e, e.target);
+        });
+        box.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && move(e));
+        box.addEventListener('pointerup', (e) => e.pointerType === 'mouse' && drop());
         show();
       }
       if (window.msSeats) {
@@ -379,7 +396,7 @@
     /* khiên của người i vừa vỡ: Bảo Vệ và người được che nghe keng */
     const breakShield = (i) => {
       (M.broken = M.broken || new Set()).add(brokenKey(i));
-      if (i !== ME && !(M.role === 'baove' && M.guard === i)) return;
+      if (!(M.role === 'baove' && M.guard === i)) return; /* chỉ Bảo Vệ biết */
       window.msClang();
       window.msShatter(i === ME ? hero.position : folk[i].o.position);
       say('💥 Keng! Khiên đỡ cú cắn rồi vỡ.', 4);
@@ -562,6 +579,7 @@
       }
       M.bitten = true;
       M.clue = { victim: i, culprit: M.wolf, seen: [], night: M.night };
+        bones(i);
       if (i === ME) {
         window.msLeave();
         myDeath();
@@ -580,6 +598,49 @@
         (i) => i !== culprit && i !== M.wolf && !folk[i].inHide && folk[i].o.visible && gap(pos(i), at) < 12,
       );
       M.clue = { victim, culprit, seen, night: M.night };
+      bones(victim);
+    }
+    /* Sói ăn thịt: xác biến mất, chỗ đó chỉ còn lại xương */
+    function bones(i) {
+      if (i === ME || !folk[i]) return;
+      const n = folk[i],
+        m = M,
+        g = new V.Group(),
+        mat = new V.MeshLambertMaterial({ color: 0xf1e9d2, emissive: 0x3a362c }),
+        add = (geo, x, y, z, turn) => {
+          const o = new V.Mesh(geo, mat);
+          o.position.set(x, y, z);
+          if (turn !== undefined) {
+            o.rotation.z = Math.PI / 2;
+            o.rotation.y = turn;
+          }
+          g.add(o);
+          return o;
+        };
+      /* ba khúc xương và một cái đầu lâu */
+      for (const [x, z, turn] of [[0, 0, 0.5], [0.1, 0.15, -0.7], [-0.25, -0.3, 1.5]]) {
+        add(new V.CylinderGeometry(0.07, 0.07, 0.85, 6), x, 0.1, z, turn);
+        for (const end of [-0.42, 0.42])
+          add(new V.SphereGeometry(0.12, 6, 5), x + Math.cos(turn) * end, 0.1, z - Math.sin(turn) * end);
+      }
+      add(new V.SphereGeometry(0.26, 8, 7), 0.55, 0.26, -0.35);
+      const eye = new V.MeshBasicMaterial({ color: 0x241c2e });
+      for (const x of [0.47, 0.65]) {
+        const o = new V.Mesh(new V.SphereGeometry(0.065, 6, 5), eye);
+        o.position.set(x, 0.3, -0.12);
+        g.add(o);
+      }
+      const p = n.o.position;
+      g.position.set(p.x, hill(p.x, p.z), p.z);
+      S.add(g);
+      n.o.scale.setScalar(0.0001);
+      /* được cứu, hồi sinh hoặc sang ván mới: dọn xương và trả lại nhân vật */
+      const iv = setInterval(() => {
+        if (M === m && n.dead > 1e8) return n.o.scale.setScalar(0.0001);
+        clearInterval(iv);
+        S.remove(g);
+        n.o.scale.set(1, 1, 1);
+      }, 200);
     }
     function killBot(i) {
       const n = folk[i];
@@ -659,9 +720,16 @@
       walkTo(o, to.x, to.z, o.userData.w ? 6 : 4, dt);
       if (hid) {
         if (d < (folk[i].spot.r || 3)) {
-          if (i !== M.guard && Math.random() < 0.5) {
+          if (Math.random() < 0.5) {
             release(folk[i]);
             o.userData.w || form(n, true);
+            if (window.msGuarded(folk[i])) {
+              M.bitten = true;
+              n.stun = 4;
+              window.msStunFx(o, 4);
+              window.msShieldHit(i);
+              return;
+            }
             if (window.msBlock(i)) {
               n.stun = 2;
               return;
@@ -687,9 +755,7 @@
           M.bitten = true;
           n.stun = 4;
           window.msStunFx(o, 4);
-          window.msClang();
           window.msShieldHit(i);
-          say('🛡️ Có người được Bảo Vệ cứu đêm nay!', 4);
           return;
         }
         if (i === ME) {

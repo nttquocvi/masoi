@@ -45,7 +45,9 @@
           }
         }
       }
-      if (has('baove') !== undefined) M.guard = rand(al);
+      const bv = has('baove');
+      if (bv !== undefined && bv !== ME && !folk[bv].human)
+        M.guard = M.botGuard = rand(al.filter((i) => i !== M.botGuard || (i === bv && cfg.selfGuard)));
       gather(living(), true);
       panel();
     }

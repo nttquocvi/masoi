@@ -357,7 +357,10 @@
       cam.position.set(PLAZA[0] + Math.sin(q) * 34, 23, PLAZA[1] + Math.cos(q) * 34);
       cam.lookAt(PLAZA[0], 2, PLAZA[1]);
     }
-    if (!(window.msMenu && window.msStill)) R.render(S, cam);
+    if (!(window.msMenu && window.msStill)) {
+      R.render(S, cam);
+      window.msFX && window.msFX(R);
+    }
   })();
   /* ===== âm thanh giao diện & chuyển cảnh ===== */
   {
